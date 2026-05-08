@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ace-proxy — Web 代理浏览器</title>
+<link rel="stylesheet" href="proxy.css">
+</head>
+<body>
+  <div class="container">
+    <div class="top-row">
+      <button class="theme-toggle" id="theme-toggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
+    </div>
+
+    <div class="logo">
+      <span class="logo-icon">🌐</span>
+      <h1>ace-proxy</h1>
+    </div>
+    <p class="subtitle">Web 代理浏览器 — 安全浏览外网</p>
+
+    <form class="url-bar" onsubmit="return go()">
+      <input
+        type="text"
+        id="url-input"
+        placeholder="输入网址或搜索关键词"
+        autocomplete="off"
+        autofocus
+      >
+      <button type="submit" id="go-btn">浏览</button>
+    </form>
+
+    <div class="shortcuts">
+      <h3>常用网站</h3>
+      <div class="shortcut-grid">
+        <a href="/proxy/fetch?url=https%3A%2F%2Fwww.google.com" class="sc-link">
+          <span class="sc-icon">🔍</span>
+          <span class="sc-label">Google</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fwww.youtube.com" class="sc-link">
+          <span class="sc-icon">▶️</span>
+          <span class="sc-label">YouTube</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fgithub.com" class="sc-link">
+          <span class="sc-icon">💻</span>
+          <span class="sc-label">GitHub</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fzh.wikipedia.org" class="sc-link">
+          <span class="sc-icon">📚</span>
+          <span class="sc-label">Wikipedia</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fwww.reddit.com" class="sc-link">
+          <span class="sc-icon">💬</span>
+          <span class="sc-label">Reddit</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fx.com" class="sc-link">
+          <span class="sc-icon">🐦</span>
+          <span class="sc-label">X / Twitter</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fstackoverflow.com" class="sc-link">
+          <span class="sc-icon">🛠️</span>
+          <span class="sc-label">Stack Overflow</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fwww.amazon.com" class="sc-link">
+          <span class="sc-icon">🛒</span>
+          <span class="sc-label">Amazon</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fnews.ycombinator.com" class="sc-link">
+          <span class="sc-icon">🗞️</span>
+          <span class="sc-label">Hacker News</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Farxiv.org" class="sc-link">
+          <span class="sc-icon">📄</span>
+          <span class="sc-label">arXiv</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fwww.bing.com" class="sc-link">
+          <span class="sc-icon">🌍</span>
+          <span class="sc-label">Bing</span>
+        </a>
+        <a href="/proxy/fetch?url=https%3A%2F%2Fen.wikipedia.org" class="sc-link">
+          <span class="sc-icon">📖</span>
+          <span class="sc-label">Wikipedia EN</span>
+        </a>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>ace-proxy v1.1 · 所有流量通过 aceworld.top 服务器中转</p>
+      <p class="privacy-note">我们不会记录您的访问内容或浏览历史</p>
+    </footer>
+  </div>
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">正在加载...</p>
+  </div>
+
+  <script>
+  (function() {
+    // Dark mode
+    var toggle = document.getElementById('theme-toggle');
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var saved = localStorage.getItem('ace-proxy-theme');
+
+    if (saved === 'dark' || (!saved && prefersDark)) {
+      document.body.classList.add('dark');
+      toggle.textContent = '☀️';
+    }
+
+    toggle.addEventListener('click', function() {
+      var isDark = document.body.classList.toggle('dark');
+      toggle.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ace-proxy-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+
+  function isURL(text) {
+    if (/^https?:\/\//i.test(text)) return true;
+    // Matches domain.com or sub.domain.co.uk/path (no spaces, has dot)
+    if (/^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}(\/.*)?$/.test(text)) return true;
+    return false;
+  }
+
+  function go() {
+    var u = document.getElementById('url-input').value.trim();
+    if (!u) return false;
+
+    if (!isURL(u)) {
+      u = 'https://www.google.com/search?q=' + encodeURIComponent(u);
+    } else if (!/^https?:\/\//i.test(u)) {
+      u = 'https://' + u;
+    }
+
+    document.getElementById('loading-overlay').classList.add('show');
+    location.href = '/proxy/fetch?url=' + encodeURIComponent(u);
+    return false;
+  }
+  </script>
+</body>
+</html>
